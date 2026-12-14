@@ -11,7 +11,7 @@
         <p class="text-sm text-slate-500 mt-0.5">Kelola koleksi buku cetak, penulis, kategori, penerbit, stok, dan sampul pustaka.</p>
     </div>
     <button type="button" onclick="openCreateModal()"
-            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium px-4 py-2.5 transition cursor-pointer shrink-0">
+        class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium px-4 py-2.5 transition cursor-pointer shrink-0">
         <span>+ Tambah Buku</span>
     </button>
 </div>
@@ -48,12 +48,12 @@
         <div class="sm:col-span-3">
             <label for="filter_publisher" class="sr-only">Filter Penerbit</label>
             <select id="filter_publisher" name="publisher_id"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 <option value="">-- Semua Penerbit --</option>
                 @foreach ($publishers as $pub)
-                    <option value="{{ $pub->id }}" {{ request('publisher_id') == $pub->id ? 'selected' : '' }}>
-                        {{ $pub->nama_penerbit ?? 'Penerbit #' . $pub->id }}
-                    </option>
+                <option value="{{ $pub->id }}" {{ request('publisher_id') == $pub->id ? 'selected' : '' }}>
+                    {{ $pub->nama_penerbit ?? 'Penerbit #' . $pub->id }}
+                </option>
                 @endforeach
             </select>
         </div>
@@ -61,12 +61,12 @@
         <div class="sm:col-span-3">
             <label for="filter_author" class="sr-only">Filter Penulis</label>
             <select id="filter_author" name="author_id"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 <option value="">-- Semua Penulis --</option>
                 @foreach ($authors ?? [] as $author)
-                    <option value="{{ $author->id }}" {{ request('author_id') == $author->id ? 'selected' : '' }}>
-                        {{ $author->nama_penulis }}
-                    </option>
+                <option value="{{ $author->id }}" {{ request('author_id') == $author->id ? 'selected' : '' }}>
+                    {{ $author->nama_penulis }}
+                </option>
                 @endforeach
             </select>
         </div>
@@ -74,26 +74,26 @@
         <div class="sm:col-span-3">
             <label for="filter_category" class="sr-only">Filter Kategori</label>
             <select id="filter_category" name="category_id"
-                    class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 <option value="">-- Semua Kategori --</option>
                 @foreach ($categories ?? [] as $category)
-                    <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
-                        {{ $category->nama_kategori }}
-                    </option>
+                <option value="{{ $category->id }}" {{ request('category_id') == $category->id ? 'selected' : '' }}>
+                    {{ $category->nama_kategori }}
+                </option>
                 @endforeach
             </select>
         </div>
 
         <div class="sm:col-span-3 flex items-center gap-2">
             <button type="submit"
-                    class="rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 py-2 transition cursor-pointer">
+                class="rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 py-2 transition cursor-pointer">
                 Terapkan
             </button>
             @if (request()->hasAny(['publisher_id', 'author_id', 'category_id']))
-                <a href="{{ route('admin.books.index') }}"
-                   class="rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-2 transition">
-                    Reset
-                </a>
+            <a href="{{ route('admin.books.index') }}"
+                class="rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-2 transition">
+                Reset
+            </a>
             @endif
         </div>
     </form>
@@ -116,10 +116,26 @@
             <tbody class="divide-y divide-slate-100">
                 @foreach ($books as $item)
                 @php
-                    $authorNames = $item->authors?->pluck('nama_penulis')->filter()->implode(', ') ?? '';
-                    $categoryNames = $item->categories?->pluck('nama_kategori')->filter()->implode(', ') ?? '';
-                    $authorIds = $item->authors?->pluck('id')->map(fn ($id) => (int) $id)->values()->all() ?? [];
-                    $categoryIds = $item->categories?->pluck('id')->map(fn ($id) => (int) $id)->values()->all() ?? [];
+                $authorNames = $item->authors?->pluck('nama_penulis')->filter()->implode(', ') ?? '';
+                $categoryNames = $item->categories?->pluck('nama_kategori')->filter()->implode(', ') ?? '';
+                $authorIds = $item->authors?->pluck('id')->map(fn ($id) => (int) $id)->values()->all() ?? [];
+                $categoryIds = $item->categories?->pluck('id')->map(fn ($id) => (int) $id)->values()->all() ?? [];
+
+                $editBookPayload = [
+                'id' => $item->id,
+                'judul' => $item->judul,
+                'isbn' => $item->isbn,
+                'publisher_id' => $item->publisher_id,
+                'tahun_terbit' => $item->tahun_terbit,
+                'jumlah_halaman' => $item->jumlah_halaman,
+                'edisi' => $item->edisi,
+                'bahasa' => $item->bahasa,
+                'sinopsis' => $item->sinopsis,
+                'total_stok' => $item->total_stok,
+                'stok_tersedia' => $item->stok_tersedia,
+                'author_ids' => $authorIds,
+                'category_ids' => $categoryIds,
+                ];
                 @endphp
                 <tr class="hover:bg-slate-50/80 transition">
                     <td class="px-4 py-3.5 text-slate-500">
@@ -127,22 +143,22 @@
                     </td>
                     <td class="px-4 py-3.5">
                         @if ($item->cover_image)
-                            <img src="{{ asset('storage/' . $item->cover_image) }}" alt="Cover {{ $item->judul }}"
-                                 class="w-11 h-14 object-cover rounded-lg border border-slate-200">
+                        <img src="{{ asset('storage/' . $item->cover_image) }}" alt="Cover {{ $item->judul }}"
+                            class="w-11 h-14 object-cover rounded-lg border border-slate-200">
                         @else
-                            <span class="inline-flex items-center rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium px-2 py-1">
-                                No Cover
-                            </span>
+                        <span class="inline-flex items-center rounded-md bg-slate-100 text-slate-600 text-[11px] font-medium px-2 py-1">
+                            No Cover
+                        </span>
                         @endif
                     </td>
                     <td class="px-4 py-3.5">
                         <div class="font-semibold text-slate-900">{{ $item->judul }}</div>
                         <div class="font-mono text-xs text-slate-500 mt-0.5">ISBN: {{ $item->isbn }}</div>
                         @if ($authorNames !== '')
-                            <div class="text-xs text-slate-600 mt-1">Penulis: {{ $authorNames }}</div>
+                        <div class="text-xs text-slate-600 mt-1">Penulis: {{ $authorNames }}</div>
                         @endif
                         @if ($categoryNames !== '')
-                            <div class="text-xs text-slate-500 mt-0.5">Kategori: {{ $categoryNames }}</div>
+                        <div class="text-xs text-slate-500 mt-0.5">Kategori: {{ $categoryNames }}</div>
                         @endif
                     </td>
                     <td class="px-4 py-3.5">
@@ -152,7 +168,7 @@
                         <div class="text-xs text-slate-500 mt-0.5">
                             Tahun {{ $item->tahun_terbit }}
                             @if ($item->edisi)
-                                &bull; Edisi {{ $item->edisi }}
+                            &bull; Edisi {{ $item->edisi }}
                             @endif
                         </div>
                     </td>
@@ -165,30 +181,16 @@
                     </td>
                     <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                         <button type="button"
-                                onclick='openEditModal(@json([
-                                    "id" => $item->id,
-                                    "judul" => $item->judul,
-                                    "isbn" => $item->isbn,
-                                    "publisher_id" => $item->publisher_id,
-                                    "tahun_terbit" => $item->tahun_terbit,
-                                    "jumlah_halaman" => $item->jumlah_halaman,
-                                    "edisi" => $item->edisi,
-                                    "bahasa" => $item->bahasa,
-                                    "sinopsis" => $item->sinopsis,
-                                    "total_stok" => $item->total_stok,
-                                    "stok_tersedia" => $item->stok_tersedia,
-                                    "author_ids" => $authorIds,
-                                    "category_ids" => $categoryIds,
-                                ]))'
-                                class="inline-flex items-center rounded-lg border border-slate-200 bg-white hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 text-slate-700 text-xs font-medium px-3 py-1.5 transition cursor-pointer">
+                            onclick='openEditModal(@json($editBookPayload))'
+                            class="inline-flex items-center rounded-lg border border-slate-200 bg-white hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 text-slate-700 text-xs font-medium px-3 py-1.5 transition cursor-pointer">
                             Edit
                         </button>
                         <form action="{{ route('admin.books.destroy', $item->id) }}" method="POST"
-                              class="inline form-delete" data-name="{{ $item->judul }}">
+                            class="inline form-delete" data-name="{{ $item->judul }}">
                             @csrf
                             @method('DELETE')
                             <button type="submit"
-                                    class="inline-flex items-center rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 text-xs font-medium px-3 py-1.5 transition cursor-pointer">
+                                class="inline-flex items-center rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 text-xs font-medium px-3 py-1.5 transition cursor-pointer">
                                 Hapus
                             </button>
                         </form>
@@ -204,8 +206,8 @@
 @push('modals')
 <!-- Modal Tambah Buku -->
 <div id="createModal"
-     style="background-color: rgba(15, 23, 42, 0.55);"
-     class="fixed inset-0 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    style="background-color: rgba(15, 23, 42, 0.55);"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl overflow-hidden my-auto">
         <div class="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
             <h4 class="font-bold text-slate-900 text-sm">Tambah Buku</h4>
@@ -219,16 +221,16 @@
                         Judul Buku
                     </label>
                     <input type="text" id="create_judul" name="judul"
-                           value="{{ old('judul') }}" maxlength="255" required placeholder="Masukkan judul buku"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        value="{{ old('judul') }}" maxlength="255" required placeholder="Masukkan judul buku"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
                 <div class="sm:col-span-4">
                     <label for="create_isbn" class="block text-xs font-semibold text-slate-700 mb-1">
                         ISBN (Maks. 13 Karakter)
                     </label>
                     <input type="text" id="create_isbn" name="isbn"
-                           value="{{ old('isbn') }}" maxlength="13" required placeholder="9781234567890"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        value="{{ old('isbn') }}" maxlength="13" required placeholder="9781234567890"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
 
                 <div class="sm:col-span-6">
@@ -236,12 +238,12 @@
                         Penerbit
                     </label>
                     <select id="create_publisher_id" name="publisher_id" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         <option value="">-- Pilih Penerbit --</option>
                         @foreach ($publishers as $pub)
-                            <option value="{{ $pub->id }}" {{ old('publisher_id') == $pub->id ? 'selected' : '' }}>
-                                {{ $pub->nama_penerbit ?? 'Penerbit #' . $pub->id }}
-                            </option>
+                        <option value="{{ $pub->id }}" {{ old('publisher_id') == $pub->id ? 'selected' : '' }}>
+                            {{ $pub->nama_penerbit ?? 'Penerbit #' . $pub->id }}
+                        </option>
                         @endforeach
                     </select>
                 </div>
@@ -250,16 +252,16 @@
                         Tahun Terbit
                     </label>
                     <input type="number" id="create_tahun_terbit" name="tahun_terbit"
-                           value="{{ old('tahun_terbit', date('Y')) }}" min="1901" max="{{ date('Y') }}" required
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        value="{{ old('tahun_terbit', date('Y')) }}" min="1901" max="{{ date('Y') }}" required
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
                 <div class="sm:col-span-3">
                     <label for="create_jumlah_halaman" class="block text-xs font-semibold text-slate-700 mb-1">
                         Jumlah Halaman
                     </label>
                     <input type="number" id="create_jumlah_halaman" name="jumlah_halaman"
-                           value="{{ old('jumlah_halaman') }}" min="1" required placeholder="150"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        value="{{ old('jumlah_halaman') }}" min="1" required placeholder="150"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
 
                 @if (!empty($authors) && count($authors) > 0)
@@ -268,11 +270,11 @@
                         Penulis <span class="font-normal text-slate-400">(Opsional)</span>
                     </label>
                     <select id="create_author_ids" name="author_ids[]" multiple size="3"
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         @foreach ($authors as $author)
-                            <option value="{{ $author->id }}" {{ collect(old('author_ids', []))->contains($author->id) ? 'selected' : '' }}>
-                                {{ $author->nama_penulis }}
-                            </option>
+                        <option value="{{ $author->id }}" {{ collect(old('author_ids', []))->contains($author->id) ? 'selected' : '' }}>
+                            {{ $author->nama_penulis }}
+                        </option>
                         @endforeach
                     </select>
                 </div>
@@ -284,11 +286,11 @@
                         Kategori <span class="font-normal text-slate-400">(Opsional)</span>
                     </label>
                     <select id="create_category_ids" name="category_ids[]" multiple size="3"
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         @foreach ($categories as $category)
-                            <option value="{{ $category->id }}" {{ collect(old('category_ids', []))->contains($category->id) ? 'selected' : '' }}>
-                                {{ $category->nama_kategori }}
-                            </option>
+                        <option value="{{ $category->id }}" {{ collect(old('category_ids', []))->contains($category->id) ? 'selected' : '' }}>
+                            {{ $category->nama_kategori }}
+                        </option>
                         @endforeach
                     </select>
                 </div>
@@ -299,23 +301,23 @@
                         Edisi (Opsional)
                     </label>
                     <input type="text" id="create_edisi" name="edisi"
-                           value="{{ old('edisi') }}" maxlength="100" placeholder="Cetakan ke-1"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        value="{{ old('edisi') }}" maxlength="100" placeholder="Cetakan ke-1"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
                 <div class="sm:col-span-4">
                     <label for="create_bahasa" class="block text-xs font-semibold text-slate-700 mb-1">
                         Bahasa (Opsional)
                     </label>
                     <input type="text" id="create_bahasa" name="bahasa"
-                           value="{{ old('bahasa', 'Indonesia') }}" maxlength="50" placeholder="Indonesia"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        value="{{ old('bahasa', 'Indonesia') }}" maxlength="50" placeholder="Indonesia"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
                 <div class="sm:col-span-4">
                     <label for="create_cover_image" class="block text-xs font-semibold text-slate-700 mb-1">
                         Cover Buku (Opsional)
                     </label>
                     <input type="file" id="create_cover_image" name="cover_image" accept="image/*"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 file:mr-2.5 file:rounded-md file:border-0 file:bg-slate-100 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 file:mr-2.5 file:rounded-md file:border-0 file:bg-slate-100 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
 
                 <div class="sm:col-span-6">
@@ -323,16 +325,16 @@
                         Total Stok Awal <span class="font-normal text-slate-400">(Opsional)</span>
                     </label>
                     <input type="number" id="create_total_stok" name="total_stok"
-                           value="{{ old('total_stok', 0) }}" min="0"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        value="{{ old('total_stok', 0) }}" min="0"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
                 <div class="sm:col-span-6">
                     <label for="create_stok_tersedia" class="block text-xs font-semibold text-slate-700 mb-1">
                         Stok Tersedia Awal <span class="font-normal text-slate-400">(Opsional)</span>
                     </label>
                     <input type="number" id="create_stok_tersedia" name="stok_tersedia"
-                           value="{{ old('stok_tersedia', 0) }}" min="0"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        value="{{ old('stok_tersedia', 0) }}" min="0"
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
 
                 <div class="sm:col-span-12">
@@ -340,16 +342,16 @@
                         Sinopsis (Opsional)
                     </label>
                     <textarea id="create_sinopsis" name="sinopsis" rows="2" placeholder="Ringkasan singkat buku..."
-                              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">{{ old('sinopsis') }}</textarea>
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">{{ old('sinopsis') }}</textarea>
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" onclick="closeCreateModal()"
-                        class="rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-1.5 transition cursor-pointer">
+                    class="rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-1.5 transition cursor-pointer">
                     Batal
                 </button>
                 <button type="submit"
-                        class="rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-1.5 transition cursor-pointer">
+                    class="rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-1.5 transition cursor-pointer">
                     Simpan
                 </button>
             </div>
@@ -359,8 +361,8 @@
 
 <!-- Modal Edit Buku -->
 <div id="editModal"
-     style="background-color: rgba(15, 23, 42, 0.55);"
-     class="fixed inset-0 z-50 hidden items-center justify-center p-4 overflow-y-auto">
+    style="background-color: rgba(15, 23, 42, 0.55);"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-2xl overflow-hidden my-auto">
         <div class="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
             <h4 class="font-bold text-slate-900 text-sm">Edit Buku</h4>
@@ -375,14 +377,14 @@
                         Judul Buku
                     </label>
                     <input type="text" id="edit_judul" name="judul" maxlength="255" required
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
                 <div class="sm:col-span-4">
                     <label for="edit_isbn" class="block text-xs font-semibold text-slate-700 mb-1">
                         ISBN (Maks. 13 Karakter)
                     </label>
                     <input type="text" id="edit_isbn" name="isbn" maxlength="13" required
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
 
                 <div class="sm:col-span-6">
@@ -390,11 +392,11 @@
                         Penerbit
                     </label>
                     <select id="edit_publisher_id" name="publisher_id" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         @foreach ($publishers as $pub)
-                            <option value="{{ $pub->id }}">
-                                {{ $pub->nama_penerbit ?? 'Penerbit #' . $pub->id }}
-                            </option>
+                        <option value="{{ $pub->id }}">
+                            {{ $pub->nama_penerbit ?? 'Penerbit #' . $pub->id }}
+                        </option>
                         @endforeach
                     </select>
                 </div>
@@ -403,14 +405,14 @@
                         Tahun Terbit
                     </label>
                     <input type="number" id="edit_tahun_terbit" name="tahun_terbit" min="1901" max="{{ date('Y') }}" required
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
                 <div class="sm:col-span-3">
                     <label for="edit_jumlah_halaman" class="block text-xs font-semibold text-slate-700 mb-1">
                         Jumlah Halaman
                     </label>
                     <input type="number" id="edit_jumlah_halaman" name="jumlah_halaman" min="1" required
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
 
                 @if (!empty($authors) && count($authors) > 0)
@@ -419,9 +421,9 @@
                         Penulis <span class="font-normal text-slate-400">(Opsional)</span>
                     </label>
                     <select id="edit_author_ids" name="author_ids[]" multiple size="3"
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         @foreach ($authors as $author)
-                            <option value="{{ $author->id }}">{{ $author->nama_penulis }}</option>
+                        <option value="{{ $author->id }}">{{ $author->nama_penulis }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -433,9 +435,9 @@
                         Kategori <span class="font-normal text-slate-400">(Opsional)</span>
                     </label>
                     <select id="edit_category_ids" name="category_ids[]" multiple size="3"
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         @foreach ($categories as $category)
-                            <option value="{{ $category->id }}">{{ $category->nama_kategori }}</option>
+                        <option value="{{ $category->id }}">{{ $category->nama_kategori }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -446,21 +448,21 @@
                         Edisi (Opsional)
                     </label>
                     <input type="text" id="edit_edisi" name="edisi" maxlength="100"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
                 <div class="sm:col-span-4">
                     <label for="edit_bahasa" class="block text-xs font-semibold text-slate-700 mb-1">
                         Bahasa (Opsional)
                     </label>
                     <input type="text" id="edit_bahasa" name="bahasa" maxlength="50"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
                 <div class="sm:col-span-4">
                     <label for="edit_cover_image" class="block text-xs font-semibold text-slate-700 mb-1">
                         Ganti Cover (Opsional)
                     </label>
                     <input type="file" id="edit_cover_image" name="cover_image" accept="image/*"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 file:mr-2.5 file:rounded-md file:border-0 file:bg-slate-100 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 file:mr-2.5 file:rounded-md file:border-0 file:bg-slate-100 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
 
                 <div class="sm:col-span-6">
@@ -468,14 +470,14 @@
                         Total Stok
                     </label>
                     <input type="number" id="edit_total_stok" name="total_stok" min="0"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
                 <div class="sm:col-span-6">
                     <label for="edit_stok_tersedia" class="block text-xs font-semibold text-slate-700 mb-1">
                         Stok Tersedia
                     </label>
                     <input type="number" id="edit_stok_tersedia" name="stok_tersedia" min="0"
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
 
                 <div class="sm:col-span-12">
@@ -483,16 +485,16 @@
                         Sinopsis (Opsional)
                     </label>
                     <textarea id="edit_sinopsis" name="sinopsis" rows="2"
-                              class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"></textarea>
+                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600"></textarea>
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" onclick="closeEditModal()"
-                        class="rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-1.5 transition cursor-pointer">
+                    class="rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-1.5 transition cursor-pointer">
                     Batal
                 </button>
                 <button type="submit"
-                        class="rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-1.5 transition cursor-pointer">
+                    class="rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-1.5 transition cursor-pointer">
                     Simpan Perubahan
                 </button>
             </div>
@@ -503,13 +505,14 @@
 
 @push('scripts')
 <script>
-    $(document).ready(function () {
+    $(document).ready(function() {
         $('#booksTable').DataTable({
             responsive: true,
             pageLength: 10,
-            columnDefs: [
-                { orderable: false, targets: [0, 1, 5] }
-            ],
+            columnDefs: [{
+                orderable: false,
+                targets: [0, 1, 5]
+            }],
             language: {
                 search: "Cari:",
                 lengthMenu: "Tampilkan _MENU_ data",
@@ -527,7 +530,7 @@
             }
         });
 
-        $(document).on('submit', '.form-delete', function (e) {
+        $(document).on('submit', '.form-delete', function(e) {
             e.preventDefault();
             const form = this;
             const judulBuku = $(this).data('name') || 'buku ini';

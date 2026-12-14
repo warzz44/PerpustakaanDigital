@@ -36,6 +36,14 @@ class MemberController extends Controller
             });
         }
 
+        // Tambahkan di dalam index(Request $request) sebelum $members = $query->orderByDesc('id')->get();
+        if ($request->filled('status') && in_array($request->status, ['active', 'inactive'], true)) {
+            $statusFilter = $request->status;
+            $query->whereHas('user', function ($u) use ($statusFilter) {
+                $u->where('status', $statusFilter);
+            });
+        }
+
         $members = $query->orderByDesc('id')->get();
 
         $availableUsers = User::whereDoesntHave('member')
@@ -273,5 +281,39 @@ class MemberController extends Controller
         } while ($exists);
 
         return substr($kode, 0, 10);
+    }
+
+    // Tambahkan method approve di MemberController.php
+    public function approve(Request $request, Member $member)
+    {
+        $validated = $request->validate([
+            'limit_pinjam_buku' => ['nullable', 'integer', 'min:1'],
+        ]);
+
+        try {
+            DB::transaction(function () use ($request, $member, $validated) {
+                $member->load('user');
+
+                if ($member->user) {
+                    $member->user->update([
+                        'status' => 'active',
+                    ]);
+                }
+
+                if ($request->filled('limit_pinjam_buku')) {
+                    $member->update([
+                        'limit_pinjam_buku' => (int) $validated['limit_pinjam_buku'],
+                    ]);
+                }
+            });
+        } catch (QueryException) {
+            return redirect()
+                ->route('admin.members.index')
+                ->with('error', 'Gagal menyetujui pendaftaran member.');
+        }
+
+        return redirect()
+            ->route('admin.members.index')
+            ->with('success', 'Pendaftaran member berhasil disetujui. Akun anggota kini aktif.');
     }
 }

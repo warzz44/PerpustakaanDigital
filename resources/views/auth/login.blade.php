@@ -37,7 +37,7 @@
             </div>
 
             @if ($errors->any())
-                <div class="rounded-lg bg-red-50 border border-red-200 p-3.5 text-sm text-red-700">
+                <div class="mb-4 rounded-lg bg-red-50 border border-red-200 p-3.5 text-sm text-red-700">
                     <ul class="list-disc list-inside space-y-1">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -47,7 +47,7 @@
             @endif
 
             @if (session('status'))
-                <div class="mb-5 rounded-lg bg-emerald-50 border border-emerald-200 p-3.5 text-sm text-emerald-700">
+                <div class="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 p-3.5 text-sm text-emerald-700">
                     {{ session('status') }}
                 </div>
             @endif
@@ -91,7 +91,7 @@
                         <button
                             type="button"
                             id="togglePassword"
-                            class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-slate-500 hover:text-slate-800"
+                            class="absolute inset-y-0 right-0 px-3 text-xs font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
                         >
                             Lihat
                         </button>
@@ -115,6 +115,15 @@
                 >
                     Masuk
                 </button>
+
+                @if (\Illuminate\Support\Facades\Route::has('register'))
+                    <p class="text-center text-xs text-slate-600 pt-2">
+                        Belum punya akun anggota?
+                        <a href="{{ route('register') }}" class="font-semibold text-blue-700 hover:text-blue-800 hover:underline">
+                            Daftar di sini
+                        </a>
+                    </p>
+                @endif
             </form>
         </div>
     </div>

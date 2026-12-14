@@ -6,20 +6,31 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class EnsureAdmin
+class EnsureRole
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
         $user = $request->user();
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('login');
         }
 
-        $roleName = strtolower((string) ($user->role?->role ?? $user->role?->role ?? ''));
+        if (($user->status ?? 'active') !== 'active') {
+            auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
 
-        if ($roleName !== 'admin') {
-            abort(403, 'Akses khusus admin.');
+            return redirect()->route('login')->withErrors([
+                'email' => 'Akun Anda belum aktif atau masih menunggu persetujuan.',
+            ]);
+        }
+
+        $userRole = strtolower((string) ($user->role?->role ?? ''));
+        $allowedRoles = array_map('strtolower', $roles);
+
+        if ($userRole === '' || ! in_array($userRole, $allowedRoles, true)) {
+            abort(403, 'Anda tidak memiliki hak akses ke halaman ini.');
         }
 
         return $next($request);
