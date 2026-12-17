@@ -127,6 +127,7 @@
         $usersUrl = $resolveRoute(['admin.users.index', 'users.index']);
         $membersUrl = $resolveRoute(['admin.members.index', 'members.index']);
         $petugasUrl = $resolveRoute(['admin.petugas.index', 'petugas.index']);
+        $profileUrl = $resolveRoute(['profile.index', 'admin.profile.index']);
         $logoutUrl = $resolveRoute(['logout', 'admin.logout']);
 
         $userDisplayName = $currentUser?->nama ?? $currentUser?->nama_lengkap ?? $currentUser?->name ?? $currentUser?->email ?? 'Pengguna';
@@ -341,18 +342,46 @@
                     <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">@yield('header', 'Dashboard')</h2>
                 </div>
 
-                <!-- User Profile Info -->
-                <div class="flex items-center gap-3 shrink-0">
-                    <div class="text-right hidden sm:block">
-                        <p class="text-sm font-semibold text-slate-800 leading-tight truncate max-w-[180px]">
-                            {{ $userDisplayName }}
-                        </p>
-                        <p class="text-xs text-slate-500 mt-0.5 truncate max-w-[180px]">
-                            {{ $userEmail }} @if($currentRole !== '') &bull; <span class="capitalize">{{ $currentRole }}</span> @endif
-                        </p>
-                    </div>
-                    <div class="w-9 h-9 rounded-full bg-blue-700 text-white flex items-center justify-center font-semibold text-sm uppercase shrink-0">
-                        {{ $userInitial }}
+                <!-- User Profile Dropdown -->
+                <div class="relative shrink-0" id="topbarProfileDropdownWrap">
+                    <button type="button"
+                            id="topbarProfileDropdownBtn"
+                            aria-expanded="false"
+                            class="flex items-center gap-3 rounded-lg py-1 px-1.5 hover:bg-slate-100 transition cursor-pointer">
+                        <div class="text-right hidden sm:block">
+                            <p class="text-sm font-semibold text-slate-800 leading-tight truncate max-w-[180px]">
+                                {{ $userDisplayName }}
+                            </p>
+                            <p class="text-xs text-slate-500 mt-0.5 truncate max-w-[180px]">
+                                {{ $userEmail }} @if($currentRole !== '') &bull; <span class="capitalize">{{ $currentRole }}</span> @endif
+                            </p>
+                        </div>
+                        <div class="w-9 h-9 rounded-full bg-blue-700 text-white flex items-center justify-center font-semibold text-sm uppercase shrink-0">
+                            {{ $userInitial }}
+                        </div>
+                        <svg class="w-4 h-4 text-slate-500 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                        </svg>
+                    </button>
+
+                    <div id="topbarProfileDropdownMenu"
+                         class="hidden absolute right-0 mt-2 w-52 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-40 text-sm">
+                        <div class="px-4 py-2 border-b border-slate-100 sm:hidden">
+                            <p class="font-semibold text-slate-900 truncate">{{ $userDisplayName }}</p>
+                            <p class="text-xs text-slate-500 truncate">{{ $userEmail }}</p>
+                        </div>
+                        <a href="{{ $profileUrl }}"
+                           class="block px-4 py-2 text-slate-700 hover:bg-slate-50 font-medium">
+                            Profil Saya
+                        </a>
+                        <div class="my-1 border-t border-slate-100"></div>
+                        <form method="POST" action="{{ $logoutUrl }}">
+                            @csrf
+                            <button type="submit"
+                                    class="w-full text-left px-4 py-2 text-rose-600 hover:bg-rose-50 font-medium cursor-pointer">
+                                Keluar
+                            </button>
+                        </form>
                     </div>
                 </div>
             </header>
@@ -371,6 +400,9 @@
         const overlay = document.getElementById('sidebarOverlay');
         const openBtn = document.getElementById('openSidebar');
         const closeBtn = document.getElementById('closeSidebar');
+        const topbarProfileBtn = document.getElementById('topbarProfileDropdownBtn');
+        const topbarProfileMenu = document.getElementById('topbarProfileDropdownMenu');
+        const topbarProfileWrap = document.getElementById('topbarProfileDropdownWrap');
 
         function toggleSidebar(show) {
             if (!sidebar || !overlay) return;
@@ -383,13 +415,36 @@
             }
         }
 
+        function closeTopbarDropdown() {
+            topbarProfileMenu?.classList.add('hidden');
+            topbarProfileBtn?.setAttribute('aria-expanded', 'false');
+        }
+
         openBtn?.addEventListener('click', () => toggleSidebar(true));
         closeBtn?.addEventListener('click', () => toggleSidebar(false));
         overlay?.addEventListener('click', () => toggleSidebar(false));
 
+        topbarProfileBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isHidden = topbarProfileMenu?.classList.contains('hidden');
+            if (isHidden) {
+                topbarProfileMenu?.classList.remove('hidden');
+                topbarProfileBtn.setAttribute('aria-expanded', 'true');
+            } else {
+                closeTopbarDropdown();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (topbarProfileWrap && !topbarProfileWrap.contains(e.target)) {
+                closeTopbarDropdown();
+            }
+        });
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 toggleSidebar(false);
+                closeTopbarDropdown();
             }
         });
     </script>
