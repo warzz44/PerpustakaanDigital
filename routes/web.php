@@ -49,7 +49,7 @@ Route::middleware(['auth', 'role:admin,petugas'])
         Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
         // Katalog & Koleksi
-        Route::resource('books', BookController::class)->except(['create', 'show', 'edit']);
+        Route::resource('books', BookController::class)->except(['show']);
         Route::resource('ebooks', EbookController::class)->except(['create', 'show', 'edit']);
         Route::resource('eksemplar-buku', EksemplarBukuController::class)
             ->parameters(['eksemplar-buku' => 'eksemplarBuku'])

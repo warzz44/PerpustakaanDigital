@@ -30,18 +30,6 @@
 </div>
 @endif
 
-<!-- Notifikasi Error Validasi -->
-@if ($errors->any())
-<div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-sm">
-    <p class="font-semibold mb-1">Periksa kembali inputan Anda:</p>
-    <ul class="list-disc list-inside space-y-0.5">
-        @foreach ($errors->all() as $error)
-        <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-</div>
-@endif
-
 <!-- Card Tabel DataTables -->
 <div class="bg-white rounded-xl border border-slate-200/90 p-4 overflow-hidden">
     <div class="overflow-x-auto">
@@ -106,6 +94,7 @@
         </div>
         <form action="{{ route('admin.categories.store') }}" method="POST" class="px-4 py-3 space-y-2.5">
             @csrf
+
             <div>
                 <label for="create_nama_kategori" class="block text-xs font-semibold text-slate-700 mb-1">
                     Nama Kategori
@@ -113,8 +102,20 @@
                 <input type="text" id="create_nama_kategori" name="nama_kategori"
                        value="{{ old('nama_kategori') }}" maxlength="100" required
                        placeholder="Contoh: Pemrograman"
-                       class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                       class="w-full rounded-lg border {{ $errors->has('nama_kategori') && old('_method') !== 'PUT' ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/20' }} px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2">
+
+                @if ($errors->any() && old('_method') !== 'PUT')
+                <div class="mt-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 px-3 py-2 text-xs">
+                    <p class="font-semibold mb-1">Periksa kembali inputan Anda:</p>
+                    <ul class="list-disc list-inside space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
             </div>
+
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" onclick="closeCreateModal()"
                         class="rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-1.5 transition cursor-pointer">
@@ -146,7 +147,18 @@
                     Nama Kategori
                 </label>
                 <input type="text" id="edit_nama_kategori" name="nama_kategori" maxlength="100" required
-                       class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                       class="w-full rounded-lg border {{ $errors->any() && old('_method') === 'PUT' ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/20' }} px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2">
+
+                @if ($errors->any() && old('_method') === 'PUT')
+                <div class="mt-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 px-3 py-2 text-xs">
+                    <p class="font-semibold mb-1">Periksa kembali inputan Anda:</p>
+                    <ul class="list-disc list-inside space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+                @endif
             </div>
             <div class="flex justify-end gap-2 pt-1">
                 <button type="button" onclick="closeEditModal()"
@@ -251,7 +263,7 @@
         if (e.target === editModal) closeEditModal();
     });
 
-    @if ($errors->any() && old('nama_kategori') !== null)
+    @if ($errors->any() && old('_method') !== 'PUT')
         document.addEventListener('DOMContentLoaded', () => openCreateModal());
     @endif
 </script>

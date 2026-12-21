@@ -38,6 +38,15 @@ class BookController extends Controller
         return view('admin.books.index', compact('books', 'publishers', 'authors', 'categories'));
     }
 
+    public function create()
+    {
+        $publishers = Publisher::orderBy('nama_penerbit')->get();
+        $authors = Author::orderBy('nama_penulis')->get();
+        $categories = Category::orderBy('nama_kategori')->get();
+
+        return view('admin.books.create', compact('publishers', 'authors', 'categories'));
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -73,7 +82,7 @@ class BookController extends Controller
             ? min((int) $validated['stok_tersedia'], $totalStok)
             : $totalStok;
 
-        DB::transaction(function () use ($request, $validated, $coverPath, $totalStok, $stokTersedia) {
+        DB::transaction(function () use ($validated, $coverPath, $totalStok, $stokTersedia) {
             $book = Book::create([
                 'publisher_id'   => (int) $validated['publisher_id'],
                 'judul'          => trim($validated['judul']),
@@ -88,17 +97,22 @@ class BookController extends Controller
                 'stok_tersedia'  => $stokTersedia,
             ]);
 
-            if ($request->has('author_ids')) {
-                $book->authors()->sync($validated['author_ids'] ?? []);
-            }
-
-            if ($request->has('category_ids')) {
-                $book->categories()->sync($validated['category_ids'] ?? []);
-            }
+            $book->authors()->sync($validated['author_ids'] ?? []);
+            $book->categories()->sync($validated['category_ids'] ?? []);
         });
 
         return redirect()->route('admin.books.index')
             ->with('success', 'Data buku berhasil ditambahkan.');
+    }
+
+    public function edit(Book $book)
+    {
+        $book->load(['publisher', 'authors', 'categories']);
+        $publishers = Publisher::orderBy('nama_penerbit')->get();
+        $authors = Author::orderBy('nama_penulis')->get();
+        $categories = Category::orderBy('nama_kategori')->get();
+
+        return view('admin.books.edit', compact('book', 'publishers', 'authors', 'categories'));
     }
 
     public function update(Request $request, Book $book)
@@ -142,7 +156,7 @@ class BookController extends Controller
             ? min((int) $validated['stok_tersedia'], $totalStok)
             : min((int) ($book->stok_tersedia ?? $totalStok), $totalStok);
 
-        DB::transaction(function () use ($request, $book, $validated, $coverPath, $totalStok, $stokTersedia) {
+        DB::transaction(function () use ($book, $validated, $coverPath, $totalStok, $stokTersedia) {
             $book->update([
                 'publisher_id'   => (int) $validated['publisher_id'],
                 'judul'          => trim($validated['judul']),
@@ -157,13 +171,8 @@ class BookController extends Controller
                 'stok_tersedia'  => $stokTersedia,
             ]);
 
-            if ($request->has('author_ids')) {
-                $book->authors()->sync($validated['author_ids'] ?? []);
-            }
-
-            if ($request->has('category_ids')) {
-                $book->categories()->sync($validated['category_ids'] ?? []);
-            }
+            $book->authors()->sync($validated['author_ids'] ?? []);
+            $book->categories()->sync($validated['category_ids'] ?? []);
         });
 
         return redirect()->route('admin.books.index')
