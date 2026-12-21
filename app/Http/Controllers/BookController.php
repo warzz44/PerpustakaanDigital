@@ -18,6 +18,14 @@ class BookController extends Controller
     {
         $query = Book::with(['publisher', 'authors', 'categories'])->withCount('eksemplarBuku');
 
+        if ($request->filled('search')) {
+            $search = trim((string) $request->search);
+            $query->where(function ($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                    ->orWhere('isbn', 'like', "%{$search}%");
+            });
+        }
+
         if ($request->filled('publisher_id')) {
             $query->where('publisher_id', $request->publisher_id);
         }
@@ -49,28 +57,10 @@ class BookController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'publisher_id'   => ['required', 'exists:publishers,id'],
-            'author_ids'     => ['nullable', 'array'],
-            'author_ids.*'   => ['integer', 'exists:authors,id'],
-            'category_ids'   => ['nullable', 'array'],
-            'category_ids.*' => ['integer', 'exists:categories,id'],
-            'judul'          => ['required', 'string', 'max:255'],
-            'isbn'           => [
-                'required',
-                'string',
-                'max:13',
-                Rule::unique('books', 'isbn')->whereNull('deleted_at'),
-            ],
-            'tahun_terbit'   => ['required', 'digits:4', 'integer', 'min:1901', 'max:' . date('Y')],
-            'edisi'          => ['nullable', 'string', 'max:100'],
-            'bahasa'         => ['nullable', 'string', 'max:50'],
-            'jumlah_halaman' => ['required', 'integer', 'min:1'],
-            'sinopsis'       => ['nullable', 'string'],
-            'cover_image'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'total_stok'     => ['nullable', 'integer', 'min:0'],
-            'stok_tersedia'  => ['nullable', 'integer', 'min:0'],
-        ]);
+        $validated = $request->validate(
+            $this->validationRules(),
+            $this->validationMessages()
+        );
 
         $coverPath = null;
         if ($request->hasFile('cover_image')) {
@@ -82,14 +72,17 @@ class BookController extends Controller
             ? min((int) $validated['stok_tersedia'], $totalStok)
             : $totalStok;
 
-        DB::transaction(function () use ($validated, $coverPath, $totalStok, $stokTersedia) {
+        $isbn = filled($validated['isbn'] ?? null) ? trim((string) $validated['isbn']) : null;
+        $publisherId = !empty($validated['publisher_id']) ? (int) $validated['publisher_id'] : null;
+
+        DB::transaction(function () use ($validated, $coverPath, $totalStok, $stokTersedia, $isbn, $publisherId) {
             $book = Book::create([
-                'publisher_id'   => (int) $validated['publisher_id'],
-                'judul'          => trim($validated['judul']),
-                'isbn'           => trim($validated['isbn']),
+                'publisher_id'   => $publisherId,
+                'judul'          => trim((string) $validated['judul']),
+                'isbn'           => $isbn,
                 'tahun_terbit'   => (int) $validated['tahun_terbit'],
-                'edisi'          => $validated['edisi'] ?? null,
-                'bahasa'         => $validated['bahasa'] ?? null,
+                'edisi'          => filled($validated['edisi'] ?? null) ? trim((string) $validated['edisi']) : null,
+                'bahasa'         => filled($validated['bahasa'] ?? null) ? trim((string) $validated['bahasa']) : null,
                 'jumlah_halaman' => (int) $validated['jumlah_halaman'],
                 'sinopsis'       => $validated['sinopsis'] ?? null,
                 'cover_image'    => $coverPath,
@@ -97,8 +90,8 @@ class BookController extends Controller
                 'stok_tersedia'  => $stokTersedia,
             ]);
 
-            $book->authors()->sync($validated['author_ids'] ?? []);
-            $book->categories()->sync($validated['category_ids'] ?? []);
+            $book->authors()->sync($validated['author_ids']);
+            $book->categories()->sync($validated['category_ids']);
         });
 
         return redirect()->route('admin.books.index')
@@ -117,28 +110,10 @@ class BookController extends Controller
 
     public function update(Request $request, Book $book)
     {
-        $validated = $request->validate([
-            'publisher_id'   => ['required', 'exists:publishers,id'],
-            'author_ids'     => ['nullable', 'array'],
-            'author_ids.*'   => ['integer', 'exists:authors,id'],
-            'category_ids'   => ['nullable', 'array'],
-            'category_ids.*' => ['integer', 'exists:categories,id'],
-            'judul'          => ['required', 'string', 'max:255'],
-            'isbn'           => [
-                'required',
-                'string',
-                'max:13',
-                Rule::unique('books', 'isbn')->ignore($book->id)->whereNull('deleted_at'),
-            ],
-            'tahun_terbit'   => ['required', 'digits:4', 'integer', 'min:1901', 'max:' . date('Y')],
-            'edisi'          => ['nullable', 'string', 'max:100'],
-            'bahasa'         => ['nullable', 'string', 'max:50'],
-            'jumlah_halaman' => ['required', 'integer', 'min:1'],
-            'sinopsis'       => ['nullable', 'string'],
-            'cover_image'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'total_stok'     => ['nullable', 'integer', 'min:0'],
-            'stok_tersedia'  => ['nullable', 'integer', 'min:0'],
-        ]);
+        $validated = $request->validate(
+            $this->validationRules($book->id),
+            $this->validationMessages()
+        );
 
         $coverPath = $book->cover_image;
         if ($request->hasFile('cover_image')) {
@@ -156,14 +131,17 @@ class BookController extends Controller
             ? min((int) $validated['stok_tersedia'], $totalStok)
             : min((int) ($book->stok_tersedia ?? $totalStok), $totalStok);
 
-        DB::transaction(function () use ($book, $validated, $coverPath, $totalStok, $stokTersedia) {
+        $isbn = filled($validated['isbn'] ?? null) ? trim((string) $validated['isbn']) : null;
+        $publisherId = !empty($validated['publisher_id']) ? (int) $validated['publisher_id'] : null;
+
+        DB::transaction(function () use ($book, $validated, $coverPath, $totalStok, $stokTersedia, $isbn, $publisherId) {
             $book->update([
-                'publisher_id'   => (int) $validated['publisher_id'],
-                'judul'          => trim($validated['judul']),
-                'isbn'           => trim($validated['isbn']),
+                'publisher_id'   => $publisherId,
+                'judul'          => trim((string) $validated['judul']),
+                'isbn'           => $isbn,
                 'tahun_terbit'   => (int) $validated['tahun_terbit'],
-                'edisi'          => $validated['edisi'] ?? null,
-                'bahasa'         => $validated['bahasa'] ?? null,
+                'edisi'          => filled($validated['edisi'] ?? null) ? trim((string) $validated['edisi']) : null,
+                'bahasa'         => filled($validated['bahasa'] ?? null) ? trim((string) $validated['bahasa']) : null,
                 'jumlah_halaman' => (int) $validated['jumlah_halaman'],
                 'sinopsis'       => $validated['sinopsis'] ?? null,
                 'cover_image'    => $coverPath,
@@ -171,8 +149,8 @@ class BookController extends Controller
                 'stok_tersedia'  => $stokTersedia,
             ]);
 
-            $book->authors()->sync($validated['author_ids'] ?? []);
-            $book->categories()->sync($validated['category_ids'] ?? []);
+            $book->authors()->sync($validated['author_ids']);
+            $book->categories()->sync($validated['category_ids']);
         });
 
         return redirect()->route('admin.books.index')
@@ -197,5 +175,88 @@ class BookController extends Controller
 
         return redirect()->route('admin.books.index')
             ->with('success', 'Data buku berhasil dihapus.');
+    }
+
+    private function validationRules(?int $ignoreBookId = null): array
+    {
+        $isbnUnique = Rule::unique('books', 'isbn')->whereNull('deleted_at');
+        if ($ignoreBookId !== null) {
+            $isbnUnique = $isbnUnique->ignore($ignoreBookId);
+        }
+
+        return [
+            'publisher_id'   => ['nullable', 'exists:publishers,id'],
+            'author_ids'     => ['required', 'array', 'min:1'],
+            'author_ids.*'   => ['integer', 'exists:authors,id'],
+            'category_ids'   => ['required', 'array', 'min:1'],
+            'category_ids.*' => ['integer', 'exists:categories,id'],
+            'judul'          => ['required', 'string', 'max:255'],
+            'isbn'           => ['nullable', 'string', 'max:13', $isbnUnique],
+            'tahun_terbit'   => ['required', 'digits:4', 'integer', 'min:1901', 'max:' . date('Y')],
+            'edisi'          => ['nullable', 'string', 'max:100'],
+            'bahasa'         => ['nullable', 'string', 'max:50'],
+            'jumlah_halaman' => ['required', 'integer', 'min:1'],
+            'sinopsis'       => ['nullable', 'string'],
+            'cover_image'    => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'total_stok'     => ['nullable', 'integer', 'min:0'],
+            'stok_tersedia'  => ['nullable', 'integer', 'min:0'],
+        ];
+    }
+
+    private function validationMessages(): array
+    {
+        $tahunSekarang = date('Y');
+
+        return [
+            'publisher_id.exists'     => 'Penerbit yang dipilih tidak valid.',
+
+            'author_ids.required'     => 'Penulis wajib dipilih.',
+            'author_ids.array'        => 'Format data penulis tidak valid.',
+            'author_ids.min'          => 'Pilih minimal 1 penulis.',
+            'author_ids.*.integer'    => 'ID penulis harus berupa angka.',
+            'author_ids.*.exists'     => 'Salah satu penulis yang dipilih tidak valid.',
+
+            'category_ids.required'   => 'Kategori wajib dipilih.',
+            'category_ids.array'      => 'Format data kategori tidak valid.',
+            'category_ids.min'        => 'Pilih minimal 1 kategori.',
+            'category_ids.*.integer'  => 'ID kategori harus berupa angka.',
+            'category_ids.*.exists'   => 'Salah satu kategori yang dipilih tidak valid.',
+
+            'judul.required'          => 'Judul buku wajib diisi.',
+            'judul.string'            => 'Judul buku harus berupa teks.',
+            'judul.max'               => 'Judul buku maksimal 255 karakter.',
+
+            'isbn.string'             => 'ISBN harus berupa teks.',
+            'isbn.max'                => 'ISBN maksimal 13 karakter.',
+            'isbn.unique'             => 'ISBN sudah digunakan pada buku lain.',
+
+            'tahun_terbit.required'   => 'Tahun terbit wajib diisi.',
+            'tahun_terbit.digits'     => 'Tahun terbit harus 4 digit angka.',
+            'tahun_terbit.integer'    => 'Tahun terbit harus berupa angka.',
+            'tahun_terbit.min'        => 'Tahun terbit minimal 1901.',
+            'tahun_terbit.max'        => "Tahun terbit maksimal {$tahunSekarang}.",
+
+            'edisi.string'            => 'Edisi harus berupa teks.',
+            'edisi.max'               => 'Edisi maksimal 100 karakter.',
+
+            'bahasa.string'           => 'Bahasa harus berupa teks.',
+            'bahasa.max'              => 'Bahasa maksimal 50 karakter.',
+
+            'jumlah_halaman.required' => 'Jumlah halaman wajib diisi.',
+            'jumlah_halaman.integer'  => 'Jumlah halaman harus berupa angka.',
+            'jumlah_halaman.min'      => 'Jumlah halaman minimal 1.',
+
+            'sinopsis.string'         => 'Sinopsis harus berupa teks.',
+
+            'cover_image.image'       => 'Cover buku harus berupa file gambar.',
+            'cover_image.mimes'       => 'Format cover buku harus JPG, JPEG, PNG, atau WEBP.',
+            'cover_image.max'         => 'Ukuran cover buku maksimal 2 MB.',
+
+            'total_stok.integer'      => 'Total stok harus berupa angka.',
+            'total_stok.min'          => 'Total stok tidak boleh kurang dari 0.',
+
+            'stok_tersedia.integer'   => 'Stok tersedia harus berupa angka.',
+            'stok_tersedia.min'       => 'Stok tersedia tidak boleh kurang dari 0.',
+        ];
     }
 }

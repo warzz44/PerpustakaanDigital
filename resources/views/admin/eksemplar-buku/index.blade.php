@@ -4,33 +4,76 @@
 @section('header', 'Data Eksemplar Buku')
 
 @section('content')
-<div class="bg-white rounded-xl border border-slate-200/90 p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-    <div>
-        <h3 class="text-lg font-bold text-slate-900">Manajemen Eksemplar Buku</h3>
-        <p class="text-sm text-slate-500 mt-0.5">Kelola kode barcode eksemplar, rak penyimpanan, kondisi fisik, dan status buku.</p>
+@php
+    $totalEksemplar = $eksemplar->count();
+    $tersediaCount = $eksemplar->where('status', 'tersedia')->count();
+    $dipinjamCount = $eksemplar->where('status', 'dipinjam')->count();
+    $hasFilter = request()->filled('buku_id')
+        || request()->filled('rak_id')
+        || request()->filled('kondisi')
+        || request()->filled('status');
+@endphp
+
+<!-- Header Halaman & Ringkasan -->
+<div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-700 via-blue-800 to-indigo-950 text-white p-5 sm:p-6 shadow-sm">
+    <div class="pointer-events-none absolute -right-12 -top-12 w-52 h-52 rounded-full bg-sky-400/15 blur-2xl"></div>
+    <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-1.5">
+            <div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-[11px] font-semibold text-sky-100">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <span>Inventaris &amp; Barcode Rak</span>
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight">Manajemen Eksemplar Buku</h3>
+            <p class="text-sm text-blue-100/90 max-w-2xl">
+                Kelola kode barcode eksemplar, rak penyimpanan, kondisi fisik, dan status ketersediaan buku.
+            </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <div class="hidden sm:flex items-center gap-3 rounded-xl bg-white/10 border border-white/15 px-3.5 py-2 text-xs">
+                <div>
+                    <span class="block text-blue-200/80 text-[10px] uppercase tracking-wider">Eksemplar</span>
+                    <strong class="text-sm font-extrabold text-white">{{ number_format($totalEksemplar) }}</strong>
+                </div>
+                <span class="h-6 w-px bg-white/15"></span>
+                <div>
+                    <span class="block text-blue-200/80 text-[10px] uppercase tracking-wider">Tersedia</span>
+                    <strong class="text-sm font-extrabold text-emerald-300">{{ number_format($tersediaCount) }}</strong>
+                    <span class="text-blue-200/75">&bull; {{ $dipinjamCount }} dipinjam</span>
+                </div>
+            </div>
+
+            <button type="button" onclick="openCreateModal()"
+                    class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white hover:bg-blue-50 text-blue-900 text-sm font-bold px-4 py-2.5 shadow-sm transition cursor-pointer shrink-0">
+                <span>+ Tambah Eksemplar</span>
+            </button>
+        </div>
     </div>
-    <button type="button" onclick="openCreateModal()"
-            class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium px-4 py-2.5 transition cursor-pointer shrink-0">
-        <span>+ Tambah Eksemplar</span>
-    </button>
 </div>
 
+<!-- Notifikasi Flash -->
 @if (session('success'))
-<div class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-sm font-medium">
-    {{ session('success') }}
+<div class="rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-sm font-semibold flex items-center gap-2.5">
+    <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+    <span>{{ session('success') }}</span>
 </div>
 @endif
 
 @if (session('error'))
-<div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-sm font-medium">
-    {{ session('error') }}
+<div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-sm font-semibold flex items-center gap-2.5">
+    <svg class="w-4 h-4 text-rose-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+    </svg>
+    <span>{{ session('error') }}</span>
 </div>
 @endif
 
 @if ($errors->any())
-<div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3 text-sm">
-    <p class="font-semibold mb-1">Periksa kembali inputan Anda:</p>
-    <ul class="list-disc list-inside space-y-0.5">
+<div class="rounded-xl bg-rose-50 border border-rose-200 text-rose-800 px-4 py-3.5 text-sm">
+    <p class="font-bold mb-1">Periksa kembali inputan Anda:</p>
+    <ul class="list-disc list-inside space-y-0.5 text-xs">
         @foreach ($errors->all() as $error)
         <li>{{ $error }}</li>
         @endforeach
@@ -38,56 +81,65 @@
 </div>
 @endif
 
-<div class="bg-white rounded-xl border border-slate-200/90 p-4">
-    <form method="GET" action="{{ route('admin.eksemplar-buku.index') }}" class="flex flex-wrap items-center gap-2.5">
-        <label for="filter_buku" class="text-xs font-semibold text-slate-700 shrink-0">Buku:</label>
-        <select id="filter_buku" name="buku_id"
-                class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 w-full sm:w-52">
-            <option value="">-- Semua Buku --</option>
-            @foreach ($book as $itemBook)
-                <option value="{{ $itemBook->id }}" {{ request('buku_id') == $itemBook->id ? 'selected' : '' }}>
-                    {{ $itemBook->judul }}
-                </option>
-            @endforeach
-        </select>
+<!-- Filter Eksemplar -->
+<div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+    <form method="GET" action="{{ route('admin.eksemplar-buku.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+        <div class="sm:col-span-3">
+            <label for="filter_buku" class="sr-only">Filter Buku</label>
+            <select id="filter_buku" name="buku_id"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition">
+                <option value="">-- Semua Buku --</option>
+                @foreach ($book as $itemBook)
+                    <option value="{{ $itemBook->id }}" {{ request('buku_id') == $itemBook->id ? 'selected' : '' }}>
+                        {{ $itemBook->judul }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
 
-        <label for="filter_rak" class="text-xs font-semibold text-slate-700 shrink-0">Rak:</label>
-        <select id="filter_rak" name="rak_id"
-                class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 w-full sm:w-44">
-            <option value="">-- Semua Rak --</option>
-            @foreach ($rak as $itemRak)
-                <option value="{{ $itemRak->id }}" {{ request('rak_id') == $itemRak->id ? 'selected' : '' }}>
-                    {{ $itemRak->kode_rak ?? $itemRak->nama_rak ?? ('Rak #' . $itemRak->id) }}
-                </option>
-            @endforeach
-        </select>
+        <div class="sm:col-span-3">
+            <label for="filter_rak" class="sr-only">Filter Rak</label>
+            <select id="filter_rak" name="rak_id"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition">
+                <option value="">-- Semua Rak --</option>
+                @foreach ($rak as $itemRak)
+                    <option value="{{ $itemRak->id }}" {{ request('rak_id') == $itemRak->id ? 'selected' : '' }}>
+                        {{ $itemRak->kode_rak ?? $itemRak->nama_rak ?? ('Rak #' . $itemRak->id) }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
 
-        <label for="filter_kondisi" class="text-xs font-semibold text-slate-700 shrink-0">Kondisi:</label>
-        <select id="filter_kondisi" name="kondisi"
-                class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 w-full sm:w-36">
-            <option value="">-- Semua --</option>
-            <option value="bagus" {{ request('kondisi') == 'bagus' ? 'selected' : '' }}>Bagus</option>
-            <option value="rusak" {{ request('kondisi') == 'rusak' ? 'selected' : '' }}>Rusak</option>
-            <option value="hilang" {{ request('kondisi') == 'hilang' ? 'selected' : '' }}>Hilang</option>
-        </select>
+        <div class="sm:col-span-2">
+            <label for="filter_kondisi" class="sr-only">Filter Kondisi</label>
+            <select id="filter_kondisi" name="kondisi"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition">
+                <option value="">-- Kondisi --</option>
+                <option value="bagus" {{ request('kondisi') == 'bagus' ? 'selected' : '' }}>Bagus</option>
+                <option value="rusak" {{ request('kondisi') == 'rusak' ? 'selected' : '' }}>Rusak</option>
+                <option value="hilang" {{ request('kondisi') == 'hilang' ? 'selected' : '' }}>Hilang</option>
+            </select>
+        </div>
 
-        <label for="filter_status" class="text-xs font-semibold text-slate-700 shrink-0">Status:</label>
-        <select id="filter_status" name="status"
-                class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 w-full sm:w-36">
-            <option value="">-- Semua --</option>
-            <option value="tersedia" {{ request('status') == 'tersedia' ? 'selected' : '' }}>Tersedia</option>
-            <option value="dipinjam" {{ request('status') == 'dipinjam' ? 'selected' : '' }}>Dipinjam</option>
-            <option value="perawatan" {{ request('status') == 'perawatan' ? 'selected' : '' }}>Perawatan</option>
-        </select>
+        <div class="sm:col-span-2">
+            <label for="filter_status" class="sr-only">Filter Status</label>
+            <select id="filter_status" name="status"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition">
+                <option value="">-- Status --</option>
+                <option value="tersedia" {{ request('status') == 'tersedia' ? 'selected' : '' }}>Tersedia</option>
+                <option value="dipinjam" {{ request('status') == 'dipinjam' ? 'selected' : '' }}>Dipinjam</option>
+                <option value="perawatan" {{ request('status') == 'perawatan' ? 'selected' : '' }}>Perawatan</option>
+            </select>
+        </div>
 
-        <div class="flex items-center gap-2">
+        <div class="sm:col-span-2 flex items-center gap-2">
             <button type="submit"
-                    class="rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium px-3.5 py-2 transition cursor-pointer">
+                    class="flex-1 sm:flex-initial rounded-xl bg-gradient-to-r from-blue-700 to-indigo-900 hover:from-blue-800 hover:to-indigo-950 text-white text-xs font-semibold px-3.5 py-2.5 shadow-sm transition cursor-pointer">
                 Terapkan
             </button>
-            @if (request('buku_id') || request('rak_id') || request('kondisi') || request('status'))
+            @if ($hasFilter)
                 <a href="{{ route('admin.eksemplar-buku.index') }}"
-                   class="rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-2 transition">
+                   class="rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-3 py-2.5 transition">
                     Reset
                 </a>
             @endif
@@ -95,18 +147,19 @@
     </form>
 </div>
 
-<div class="bg-white rounded-xl border border-slate-200/90 p-4 overflow-hidden">
+<!-- Card Tabel DataTables -->
+<div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table id="eksemplarTable" class="w-full text-sm text-left">
-            <thead class="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+            <thead class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
                 <tr>
-                    <th class="px-4 py-3 font-semibold w-14">No</th>
-                    <th class="px-4 py-3 font-semibold">Kode Barcode</th>
-                    <th class="px-4 py-3 font-semibold">Buku</th>
-                    <th class="px-4 py-3 font-semibold">Rak</th>
-                    <th class="px-4 py-3 font-semibold">Kondisi</th>
-                    <th class="px-4 py-3 font-semibold">Status</th>
-                    <th class="px-4 py-3 font-semibold w-40 text-right">Aksi</th>
+                    <th class="px-4 py-3 font-bold w-14">No</th>
+                    <th class="px-4 py-3 font-bold">Kode Barcode</th>
+                    <th class="px-4 py-3 font-bold">Buku</th>
+                    <th class="px-4 py-3 font-bold">Rak</th>
+                    <th class="px-4 py-3 font-bold">Kondisi</th>
+                    <th class="px-4 py-3 font-bold">Status</th>
+                    <th class="px-4 py-3 font-bold w-40 text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
@@ -125,7 +178,7 @@
                     $statusBadge = match ($item->status) {
                         'tersedia'  => 'bg-sky-50 border-sky-200 text-sky-700',
                         'dipinjam'  => 'bg-amber-50 border-amber-200 text-amber-700',
-                        'perawatan' => 'bg-purple-50 border-purple-200 text-purple-700',
+                        'perawatan' => 'bg-indigo-50 border-indigo-200 text-indigo-700',
                         default     => 'bg-slate-100 border-slate-200 text-slate-700',
                     };
 
@@ -138,12 +191,14 @@
                         'status' => $item->status,
                     ];
                 @endphp
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="px-4 py-3.5 text-slate-500">
+                <tr class="hover:bg-blue-50/35 transition align-middle">
+                    <td class="px-4 py-3.5 text-slate-400 font-semibold">
                         {{ $loop->iteration }}
                     </td>
-                    <td class="px-4 py-3.5 font-mono font-semibold text-slate-900 whitespace-nowrap">
-                        {{ $item->kode_barcode }}
+                    <td class="px-4 py-3.5 whitespace-nowrap">
+                        <span class="inline-flex items-center rounded-lg bg-slate-100 border border-slate-200/90 px-2.5 py-1 font-mono text-xs font-bold text-slate-900">
+                            {{ $item->kode_barcode }}
+                        </span>
                     </td>
                     <td class="px-4 py-3.5">
                         @if ($relBook)
@@ -151,47 +206,51 @@
                                 @if ($relBook->cover_image)
                                     <img src="{{ asset('storage/' . $relBook->cover_image) }}"
                                          alt="Cover {{ $relBook->judul }}"
-                                         class="w-10 h-14 object-cover rounded-lg border border-slate-200 shrink-0">
+                                         class="w-11 h-15 object-cover rounded-xl border border-slate-200 shadow-xs shrink-0">
                                 @else
-                                    <div class="w-10 h-14 rounded-lg border border-slate-200 bg-slate-100 flex items-center justify-center text-[10px] font-medium text-slate-500 text-center px-1 shrink-0">
+                                    <div class="w-11 h-15 rounded-xl border border-dashed border-slate-300 bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-400 text-center px-1 shrink-0">
                                         No Cover
                                     </div>
                                 @endif
                                 <div class="min-w-0">
-                                    <div class="font-semibold text-slate-900">{{ $relBook->judul }}</div>
+                                    <div class="font-bold text-slate-900 leading-snug">{{ $relBook->judul }}</div>
                                     @if ($relBook->isbn)
-                                        <div class="font-mono text-xs text-slate-500 mt-0.5">ISBN: {{ $relBook->isbn }}</div>
+                                        <div class="mt-1 inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600">
+                                            ISBN: {{ $relBook->isbn }}
+                                        </div>
                                     @endif
                                 </div>
                             </div>
                         @else
-                            <span class="text-slate-400 italic">-</span>
+                            <span class="text-slate-400 italic text-xs">-</span>
                         @endif
                     </td>
                     <td class="px-4 py-3.5 whitespace-nowrap">
                         @if ($relRack)
-                            <div class="font-semibold text-slate-800">{{ $relRack->kode_rak ?? ('Rak #' . $relRack->id) }}</div>
+                            <span class="inline-flex items-center rounded-lg bg-blue-50 border border-blue-200/80 text-blue-800 text-xs font-bold px-2.5 py-1">
+                                {{ $relRack->kode_rak ?? ('Rak #' . $relRack->id) }}
+                            </span>
                             @if ($relRack->nama_rak)
-                                <div class="text-xs text-slate-500 mt-0.5">{{ $relRack->nama_rak }}</div>
+                                <div class="text-xs text-slate-500 mt-1">{{ $relRack->nama_rak }}</div>
                             @endif
                         @else
                             <span class="text-slate-400">-</span>
                         @endif
                     </td>
                     <td class="px-4 py-3.5 whitespace-nowrap">
-                        <span class="inline-flex items-center rounded-md border text-xs font-semibold capitalize px-2.5 py-0.5 {{ $kondisiBadge }}">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border text-[11px] font-bold capitalize px-2.5 py-0.5 {{ $kondisiBadge }}">
                             {{ $item->kondisi }}
                         </span>
                     </td>
                     <td class="px-4 py-3.5 whitespace-nowrap">
-                        <span class="inline-flex items-center rounded-md border text-xs font-semibold capitalize px-2.5 py-0.5 {{ $statusBadge }}">
+                        <span class="inline-flex items-center gap-1.5 rounded-full border text-[11px] font-bold capitalize px-2.5 py-0.5 {{ $statusBadge }}">
                             {{ $item->status }}
                         </span>
                     </td>
                     <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
                         <button type="button"
                                 onclick='openEditModal(@json($editPayload))'
-                                class="inline-flex items-center rounded-lg border border-slate-200 bg-white hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 text-slate-700 text-xs font-medium px-3 py-1.5 transition cursor-pointer">
+                                class="inline-flex items-center rounded-xl border border-slate-200 bg-white hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 text-slate-700 text-xs font-semibold px-3 py-1.5 transition cursor-pointer">
                             Edit
                         </button>
                         <form action="{{ route('admin.eksemplar-buku.destroy', $item->id) }}" method="POST"
@@ -199,7 +258,7 @@
                             @csrf
                             @method('DELETE')
                             <button type="submit"
-                                    class="inline-flex items-center rounded-lg border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 text-xs font-medium px-3 py-1.5 transition cursor-pointer">
+                                    class="inline-flex items-center rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-700 text-xs font-semibold px-3 py-1.5 transition cursor-pointer">
                                 Hapus
                             </button>
                         </form>
@@ -213,22 +272,22 @@
 @endsection
 
 @push('modals')
+<!-- Modal Tambah Eksemplar -->
 <div id="createModal"
-     style="background-color: rgba(15, 23, 42, 0.55);"
-     class="fixed inset-0 z-50 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden my-auto">
-        <div class="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
-            <h4 class="font-bold text-slate-900 text-sm">Tambah Eksemplar Buku</h4>
-            <button type="button" onclick="closeCreateModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+     class="fixed inset-0 z-50 hidden items-center justify-center p-4 overflow-y-auto bg-slate-950/60 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
+        <div class="px-5 py-3.5 bg-gradient-to-r from-blue-700 to-indigo-900 text-white flex items-center justify-between">
+            <h4 class="font-bold text-sm">Tambah Eksemplar Buku</h4>
+            <button type="button" onclick="closeCreateModal()" class="text-blue-100 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
         </div>
-        <form action="{{ route('admin.eksemplar-buku.store') }}" method="POST" class="px-4 py-3 space-y-3">
+        <form action="{{ route('admin.eksemplar-buku.store') }}" method="POST" class="px-5 py-4 space-y-3.5">
             @csrf
             <div>
-                <label for="create_buku_id" class="block text-xs font-semibold text-slate-700 mb-1">
+                <label for="create_buku_id" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Buku
                 </label>
                 <select id="create_buku_id" name="buku_id" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                     <option value="">-- Pilih Buku --</option>
                     @foreach ($book as $itemBook)
                         <option value="{{ $itemBook->id }}"
@@ -241,25 +300,25 @@
                     @endforeach
                 </select>
 
-                <div id="create_book_preview" class="hidden mt-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 flex items-center gap-3">
-                    <img id="create_book_cover" src="" alt="Cover Buku" class="hidden w-10 h-14 object-cover rounded-md border border-slate-200 shrink-0">
-                    <div id="create_book_nocover" class="hidden w-10 h-14 rounded-md border border-slate-200 bg-slate-100 items-center justify-center text-[10px] font-medium text-slate-500 text-center px-1 shrink-0">
+                <div id="create_book_preview" class="hidden mt-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/80 flex items-center gap-3">
+                    <img id="create_book_cover" src="" alt="Cover Buku" class="hidden w-10 h-14 object-cover rounded-lg border border-slate-200 shrink-0">
+                    <div id="create_book_nocover" class="hidden w-10 h-14 rounded-lg border border-slate-200 bg-slate-100 items-center justify-center text-[10px] font-bold text-slate-400 text-center px-1 shrink-0">
                         No Cover
                     </div>
                     <div class="min-w-0">
-                        <div id="create_book_title" class="text-xs font-semibold text-slate-900 truncate"></div>
+                        <div id="create_book_title" class="text-xs font-bold text-slate-900 truncate"></div>
                         <div id="create_book_isbn" class="font-mono text-[11px] text-slate-500 mt-0.5"></div>
                     </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label for="create_rak_id" class="block text-xs font-semibold text-slate-700 mb-1">
+                    <label for="create_rak_id" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                         Rak Penyimpanan
                     </label>
                     <select id="create_rak_id" name="rak_id" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         <option value="">-- Pilih Rak --</option>
                         @foreach ($rak as $itemRak)
                             <option value="{{ $itemRak->id }}" {{ old('rak_id') == $itemRak->id ? 'selected' : '' }}>
@@ -270,23 +329,23 @@
                 </div>
 
                 <div>
-                    <label for="create_kode_barcode" class="block text-xs font-semibold text-slate-700 mb-1">
+                    <label for="create_kode_barcode" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                         Kode Barcode (Otomatis)
                     </label>
                     <input type="text" id="create_kode_barcode" name="kode_barcode"
                            value="{{ old('kode_barcode') }}" maxlength="100" required readonly
                            placeholder="Pilih buku terlebih dahulu"
-                           class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-mono text-slate-800 focus:outline-none">
+                           class="w-full rounded-xl border border-slate-200 bg-slate-100/80 px-3 py-2 text-sm font-mono font-semibold text-slate-800 focus:outline-none">
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label for="create_kondisi" class="block text-xs font-semibold text-slate-700 mb-1">
+                    <label for="create_kondisi" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                         Kondisi
                     </label>
                     <select id="create_kondisi" name="kondisi" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         <option value="bagus" {{ old('kondisi', 'bagus') == 'bagus' ? 'selected' : '' }}>Bagus</option>
                         <option value="rusak" {{ old('kondisi') == 'rusak' ? 'selected' : '' }}>Rusak</option>
                         <option value="hilang" {{ old('kondisi') == 'hilang' ? 'selected' : '' }}>Hilang</option>
@@ -294,11 +353,11 @@
                 </div>
 
                 <div>
-                    <label for="create_status" class="block text-xs font-semibold text-slate-700 mb-1">
+                    <label for="create_status" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                         Status
                     </label>
                     <select id="create_status" name="status" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         <option value="tersedia" {{ old('status', 'tersedia') == 'tersedia' ? 'selected' : '' }}>Tersedia</option>
                         <option value="dipinjam" {{ old('status') == 'dipinjam' ? 'selected' : '' }}>Dipinjam</option>
                         <option value="perawatan" {{ old('status') == 'perawatan' ? 'selected' : '' }}>Perawatan</option>
@@ -306,13 +365,13 @@
                 </div>
             </div>
 
-            <div class="flex justify-end gap-2 pt-1">
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
                 <button type="button" onclick="closeCreateModal()"
-                        class="rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-1.5 transition cursor-pointer">
+                        class="rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2 transition cursor-pointer">
                     Batal
                 </button>
                 <button type="submit"
-                        class="rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-1.5 transition cursor-pointer">
+                        class="rounded-xl bg-gradient-to-r from-blue-700 to-indigo-900 hover:from-blue-800 hover:to-indigo-950 text-white text-xs font-semibold px-4 py-2 shadow-sm transition cursor-pointer">
                     Simpan
                 </button>
             </div>
@@ -320,23 +379,23 @@
     </div>
 </div>
 
+<!-- Modal Edit Eksemplar -->
 <div id="editModal"
-     style="background-color: rgba(15, 23, 42, 0.55);"
-     class="fixed inset-0 z-50 hidden items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xl w-full max-w-lg overflow-hidden my-auto">
-        <div class="px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
-            <h4 class="font-bold text-slate-900 text-sm">Edit Eksemplar Buku</h4>
-            <button type="button" onclick="closeEditModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none cursor-pointer">&times;</button>
+     class="fixed inset-0 z-50 hidden items-center justify-center p-4 overflow-y-auto bg-slate-950/60 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden my-auto">
+        <div class="px-5 py-3.5 bg-gradient-to-r from-blue-700 to-indigo-900 text-white flex items-center justify-between">
+            <h4 class="font-bold text-sm">Edit Eksemplar Buku</h4>
+            <button type="button" onclick="closeEditModal()" class="text-blue-100 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
         </div>
-        <form id="editForm" method="POST" class="px-4 py-3 space-y-3">
+        <form id="editForm" method="POST" class="px-5 py-4 space-y-3.5">
             @csrf
             @method('PUT')
             <div>
-                <label for="edit_buku_id" class="block text-xs font-semibold text-slate-700 mb-1">
+                <label for="edit_buku_id" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                     Buku
                 </label>
                 <select id="edit_buku_id" name="buku_id" required
-                        class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                     @foreach ($book as $itemBook)
                         <option value="{{ $itemBook->id }}"
                                 data-cover="{{ $itemBook->cover_image ? asset('storage/' . $itemBook->cover_image) : '' }}"
@@ -347,25 +406,25 @@
                     @endforeach
                 </select>
 
-                <div id="edit_book_preview" class="hidden mt-2 p-2.5 rounded-lg border border-slate-200 bg-slate-50/70 flex items-center gap-3">
-                    <img id="edit_book_cover" src="" alt="Cover Buku" class="hidden w-10 h-14 object-cover rounded-md border border-slate-200 shrink-0">
-                    <div id="edit_book_nocover" class="hidden w-10 h-14 rounded-md border border-slate-200 bg-slate-100 items-center justify-center text-[10px] font-medium text-slate-500 text-center px-1 shrink-0">
+                <div id="edit_book_preview" class="hidden mt-2.5 p-2.5 rounded-xl border border-slate-200 bg-slate-50/80 flex items-center gap-3">
+                    <img id="edit_book_cover" src="" alt="Cover Buku" class="hidden w-10 h-14 object-cover rounded-lg border border-slate-200 shrink-0">
+                    <div id="edit_book_nocover" class="hidden w-10 h-14 rounded-lg border border-slate-200 bg-slate-100 items-center justify-center text-[10px] font-bold text-slate-400 text-center px-1 shrink-0">
                         No Cover
                     </div>
                     <div class="min-w-0">
-                        <div id="edit_book_title" class="text-xs font-semibold text-slate-900 truncate"></div>
+                        <div id="edit_book_title" class="text-xs font-bold text-slate-900 truncate"></div>
                         <div id="edit_book_isbn" class="font-mono text-[11px] text-slate-500 mt-0.5"></div>
                     </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label for="edit_rak_id" class="block text-xs font-semibold text-slate-700 mb-1">
+                    <label for="edit_rak_id" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                         Rak Penyimpanan
                     </label>
                     <select id="edit_rak_id" name="rak_id" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         @foreach ($rak as $itemRak)
                             <option value="{{ $itemRak->id }}">
                                 {{ $itemRak->kode_rak ? $itemRak->kode_rak . ' - ' : '' }}{{ $itemRak->nama_rak ?? ('Rak #' . $itemRak->id) }}
@@ -375,21 +434,21 @@
                 </div>
 
                 <div>
-                    <label for="edit_kode_barcode" class="block text-xs font-semibold text-slate-700 mb-1">
+                    <label for="edit_kode_barcode" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                         Kode Barcode
                     </label>
                     <input type="text" id="edit_kode_barcode" name="kode_barcode" maxlength="100" required
-                           class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                           class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label for="edit_kondisi" class="block text-xs font-semibold text-slate-700 mb-1">
+                    <label for="edit_kondisi" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                         Kondisi
                     </label>
                     <select id="edit_kondisi" name="kondisi" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         <option value="bagus">Bagus</option>
                         <option value="rusak">Rusak</option>
                         <option value="hilang">Hilang</option>
@@ -397,11 +456,11 @@
                 </div>
 
                 <div>
-                    <label for="edit_status" class="block text-xs font-semibold text-slate-700 mb-1">
+                    <label for="edit_status" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                         Status
                     </label>
                     <select id="edit_status" name="status" required
-                            class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600">
                         <option value="tersedia">Tersedia</option>
                         <option value="dipinjam">Dipinjam</option>
                         <option value="perawatan">Perawatan</option>
@@ -409,13 +468,13 @@
                 </div>
             </div>
 
-            <div class="flex justify-end gap-2 pt-1">
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
                 <button type="button" onclick="closeEditModal()"
-                        class="rounded-lg border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-medium px-3.5 py-1.5 transition cursor-pointer">
+                        class="rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold px-4 py-2 transition cursor-pointer">
                     Batal
                 </button>
                 <button type="submit"
-                        class="rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-4 py-1.5 transition cursor-pointer">
+                        class="rounded-xl bg-gradient-to-r from-blue-700 to-indigo-900 hover:from-blue-800 hover:to-indigo-950 text-white text-xs font-semibold px-4 py-2 shadow-sm transition cursor-pointer">
                     Simpan Perubahan
                 </button>
             </div>
@@ -450,10 +509,19 @@
             }
         });
 
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         $(document).on('submit', '.form-delete', function (e) {
             e.preventDefault();
             const form = this;
-            const kodeBarcode = $(this).data('name') || 'eksemplar ini';
+            const kodeBarcode = escapeHtml($(this).data('name') || 'eksemplar ini');
 
             Swal.fire({
                 title: 'Hapus Eksemplar?',
@@ -627,7 +695,7 @@
 
     function openCreateModal() {
         updateBookPreview('create_buku_id', 'create');
-        if (!document.getElementById('create_kode_barcode')?.value) {
+        if (document.getElementById('create_buku_id')?.value && !document.getElementById('create_kode_barcode')?.value) {
             generateBarcodeFromSelectedBook();
         }
         createModal.classList.remove('hidden');
@@ -647,12 +715,11 @@
         document.getElementById('edit_kode_barcode').value = item.kode_barcode ?? '';
         document.getElementById('edit_kondisi').value = item.kondisi ?? 'bagus';
         document.getElementById('edit_status').value = item.status ?? 'tersedia';
-
         updateBookPreview('edit_buku_id', 'edit');
 
         editModal.classList.remove('hidden');
         editModal.classList.add('flex');
-        document.getElementById('edit_rak_id')?.focus();
+        document.getElementById('edit_buku_id')?.focus();
     }
 
     function closeEditModal() {
@@ -666,6 +733,13 @@
 
     editModal?.addEventListener('click', (e) => {
         if (e.target === editModal) closeEditModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeCreateModal();
+            closeEditModal();
+        }
     });
 
     @if ($errors->any())
