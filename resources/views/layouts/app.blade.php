@@ -321,10 +321,7 @@
         $peminjamanUrl = $resolveRoute(['admin.peminjaman.index', 'peminjaman.index']);
         $pengembalianUrl = $resolveRoute(['admin.pengembalian.index', 'pengembalian.index']);
         $dendaUrl = $resolveRoute(['admin.denda.index', 'denda.index']);
-<<<<<<< HEAD
-=======
         $petugasUrl = $resolveRoute(['admin.petugas.index', 'petugas.index', 'admin.staff.index', 'staff.index']);
->>>>>>> 21d68653f8ee40e751ea68a2c926c65d40c99b79
         $membersUrl = $resolveRoute(['admin.members.index', 'members.index']);
         $profileUrl = $resolveRoute(['profile.index', 'admin.profile.index']);
         $logoutUrl = $resolveRoute(['logout', 'admin.logout']);
@@ -475,109 +472,6 @@
                                 </svg>
                             </button>
 
-<<<<<<< HEAD
-                    <a href="{{ $ebooksUrl }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.ebooks.*', 'ebooks.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.ebooks.*', 'ebooks.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
-                        </svg>
-                        <span>E-Book</span>
-                    </a>
-
-                    <a href="{{ $eksemplarUrl }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.eksemplar-buku.*', 'eksemplar-buku.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.eksemplar-buku.*', 'eksemplar-buku.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 8.25V6a2.25 2.25 0 00-2.25-2.25H6A2.25 2.25 0 003.75 6v8.25A2.25 2.25 0 006 16.5h2.25m8.25-8.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-7.5A2.25 2.25 0 018.25 18v-1.5m8.25-8.25h-6a2.25 2.25 0 00-2.25 2.25v6" />
-                        </svg>
-                        <span>Eksemplar Buku</span>
-                    </a>
-
-                    <a href="{{ $racksUrl }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.racks.*', 'racks.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.racks.*', 'racks.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
-                        </svg>
-                        <span>Data Rak</span>
-                    </a>
-
-                    <a href="{{ $categoriesUrl }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.categories.*', 'categories.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.categories.*', 'categories.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z" />
-                        </svg>
-                        <span>Kategori</span>
-                    </a>
-
-                    <a href="{{ $authorsUrl }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.authors.*', 'authors.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.authors.*', 'authors.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                        </svg>
-                        <span>Penulis</span>
-                    </a>
-
-                    <a href="{{ $publishersUrl }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.publishers.*', 'publishers.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.publishers.*', 'publishers.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
-                        </svg>
-                        <span>Penerbit</span>
-                    </a>
-
-                    <!-- Group: Sirkulasi (Admin & Petugas) -->
-                    <div class="pt-4 pb-1 px-3">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-200/80">Sirkulasi</p>
-                    </div>
-
-                    <a href="{{ $peminjamanUrl }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.peminjaman.*', 'peminjaman.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.peminjaman.*', 'peminjaman.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
-                        </svg>
-                        <span>Peminjaman</span>
-                    </a>
-
-                    <a href="{{ $pengembalianUrl }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.pengembalian.*', 'pengembalian.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.pengembalian.*', 'pengembalian.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Pengembalian</span>
-                    </a>
-
-                    <a href="{{ $dendaUrl }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.denda.*', 'denda.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.denda.*', 'denda.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
-                        </svg>
-                        <span>Denda</span>
-                    </a>
-
-                    <!-- Group: Pengguna -->
-                    <div class="pt-4 pb-1 px-3">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-blue-200/80">Pengguna</p>
-                    </div>
-
-                    <a href="{{ $membersUrl }}"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.members.*', 'members.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                        <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.members.*', 'members.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
-                        </svg>
-                        <span>Data Anggota</span>
-                    </a>
-
-                    {{-- Menu Data Petugas HANYA muncul untuk role admin --}}
-                    @if ($currentRole === 'admin')
-                        <a href="{{ $petugasUrl }}"
-                            class="flex items-center gap-3 px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('admin.petugas.*', 'petugas.*') ? 'bg-blue-800 text-white' : 'text-blue-100 hover:bg-blue-600/80 hover:text-white' }}">
-                            <svg class="w-4 h-4 shrink-0 {{ request()->routeIs('admin.petugas.*', 'petugas.*') ? 'text-white' : 'text-blue-200' }}" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                            </svg>
-                            <span>Data Petugas</span>
-                        </a>
-                    @endif
-=======
                             <div id="{{ $group['id'] }}" class="mt-1.5 ml-4 pl-3 border-l border-sky-300/25 space-y-1 {{ $group['active'] ? '' : 'hidden' }}">
                                 @foreach ($group['items'] as $nav)
                                     <a href="{{ $nav['url'] }}"
@@ -589,7 +483,6 @@
                             </div>
                         </div>
                     @endforeach
->>>>>>> 21d68653f8ee40e751ea68a2c926c65d40c99b79
                 @endif
             </nav>
         </aside>
