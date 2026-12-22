@@ -28,40 +28,6 @@
         </div>
     </div>
 
-    <!-- Dropdown Menu Profil -->
-    <div class="relative shrink-0" id="profilePageDropdownWrap">
-        <button type="button"
-                id="profilePageDropdownBtn"
-                aria-expanded="false"
-                class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium px-3.5 py-2 transition cursor-pointer">
-            <span>Menu Profil</span>
-            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-            </svg>
-        </button>
-
-        <div id="profilePageDropdownMenu"
-             class="hidden absolute right-0 mt-2 w-52 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-30 text-sm">
-            <a href="#form-biodata"
-               onclick="closeProfilePageDropdown()"
-               class="block px-4 py-2 text-slate-700 hover:bg-slate-50 font-medium">
-                Edit Data Akun
-            </a>
-            <a href="#form-password"
-               onclick="document.getElementById('password')?.focus(); closeProfilePageDropdown();"
-               class="block px-4 py-2 text-slate-700 hover:bg-slate-50 font-medium">
-                Ganti Password
-            </a>
-            <div class="my-1 border-t border-slate-100"></div>
-            <form method="POST" action="{{ $logoutRoute }}">
-                @csrf
-                <button type="submit"
-                        class="w-full text-left px-4 py-2 text-rose-600 hover:bg-rose-50 font-medium cursor-pointer">
-                    Keluar
-                </button>
-            </form>
-        </div>
-    </div>
 </div>
 
 @if (session('success'))
@@ -87,10 +53,6 @@
     <div class="bg-white rounded-xl border border-slate-200/90 p-5 space-y-3 h-fit">
         <h4 class="text-base font-bold text-slate-900">Detail Akun</h4>
         <div class="text-xs space-y-2.5 text-slate-600">
-            <div class="flex justify-between gap-2 py-1.5 border-b border-slate-100">
-                <span class="text-slate-500">ID Pengguna</span>
-                <span class="font-mono font-semibold text-slate-800">#{{ $user->id }}</span>
-            </div>
             <div class="flex justify-between gap-2 py-1.5 border-b border-slate-100">
                 <span class="text-slate-500">Role</span>
                 <span class="font-semibold text-slate-800 capitalize">{{ $roleName }}</span>

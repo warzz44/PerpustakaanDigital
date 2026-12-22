@@ -66,8 +66,7 @@ Route::middleware(['auth', 'role:admin,petugas'])
         Route::resource('pengembalian', PengembalianController::class);
         Route::resource('denda', DendaController::class);
 
-        // Daftar Akun & Manajemen Member (termasuk menyetujui register)
-        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        // Manajemen Member (termasuk menyetujui register)
         Route::patch('members/{member}/approve', [MemberController::class, 'approve'])
             ->name('members.approve');
         Route::resource('members', MemberController::class)
