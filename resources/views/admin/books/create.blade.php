@@ -9,7 +9,7 @@
     <div class="relative overflow-hidden px-5 py-4 bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-950 text-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
             <h3 class="text-lg font-extrabold tracking-tight">Tambah Buku Baru</h3>
-            <p class="text-xs sm:text-sm text-blue-100/90 mt-0.5">Isi detail buku, relasi penulis/kategori, stok awal, dan sampul buku.</p>
+            <p class="text-xs sm:text-sm text-blue-100/90 mt-0.5">Isi detail buku, relasi penulis/kategori, dan sampul buku.</p>
         </div>
         <a href="{{ route('admin.books.index') }}"
            class="inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold px-4 py-2 transition shrink-0">
@@ -198,30 +198,6 @@
                                value="{{ old('bahasa', 'Indonesia') }}" maxlength="50" placeholder="Indonesia"
                                class="w-full rounded-xl border {{ $errors->has('bahasa') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/20' }} px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 transition">
                         @error('bahasa')
-                            <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div class="sm:col-span-6">
-                        <label for="create_total_stok" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                            Total Stok Awal <span class="font-normal lowercase text-slate-400">(opsional)</span>
-                        </label>
-                        <input type="number" id="create_total_stok" name="total_stok"
-                               value="{{ old('total_stok', 0) }}" min="0"
-                               class="w-full rounded-xl border {{ $errors->has('total_stok') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/20' }} px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 transition">
-                        @error('total_stok')
-                            <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div class="sm:col-span-6">
-                        <label for="create_stok_tersedia" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                            Stok Tersedia Awal <span class="font-normal lowercase text-slate-400">(opsional)</span>
-                        </label>
-                        <input type="number" id="create_stok_tersedia" name="stok_tersedia"
-                               value="{{ old('stok_tersedia', 0) }}" min="0"
-                               class="w-full rounded-xl border {{ $errors->has('stok_tersedia') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-blue-600 focus:ring-blue-600/20' }} px-3 py-2 text-sm text-slate-800 bg-slate-50/60 focus:bg-white focus:outline-none focus:ring-2 transition">
-                        @error('stok_tersedia')
                             <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
                         @enderror
                     </div>
